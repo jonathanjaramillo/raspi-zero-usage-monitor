@@ -1,0 +1,36 @@
+# Dashboard config (synced from the Mac). Secrets live on the Pi only, in
+# ~/.config/usage_monitor/secrets.toml.
+
+epd = "v4"  # panel revision: "v4" or "v3"
+
+[kasa]
+# "cloud" = via TP-Link's servers like the phone app; "local" = direct on the LAN
+# (the bulbs currently reject local logins). Cloud needs a one-time
+# `~/dev/venv/bin/python lights.py login` on the Pi.
+mode = "cloud"
+# Local mode only: broadcast discovery doesn't work on this Wi-Fi, so bulbs are listed by IP.
+# Reserve these in the router's DHCP settings so they don't move.
+hosts = [
+  "172.16.35.199",
+  "172.16.35.202",
+  "172.16.35.210",
+  "172.16.35.225",
+  "172.16.35.229",
+  "172.16.35.238",
+  "172.16.35.239",
+]
+poll_seconds = 30
+
+# Each group is one button; bulbs are matched by their name in the Kasa app.
+# With no groups defined, every bulb gets its own button.
+[[groups]]
+name = "Office"
+bulbs = ["Office Desk 1", "Office Desk 2"]
+
+[[groups]]
+name = "Kitchen + Lamps"
+bulbs = ["Kitchen 1", "Kitchen 2", "Kitchen 3", "Black Lamp", "Chrome Lamp"]
+
+[[groups]]
+name = "Bedroom"
+bulbs = ["Bedroom lamp"]

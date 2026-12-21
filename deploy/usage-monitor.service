@@ -1,0 +1,16 @@
+[Unit]
+Description=E-paper usage + lights dashboard
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=rpi
+WorkingDirectory=/home/rpi/dev/usage_monitor
+ExecStart=/home/rpi/dev/venv/bin/python -u dashboard.py
+Restart=always
+RestartSec=5
+# dashboard.py exits cleanly on SIGTERM after putting the panel to sleep
+TimeoutStopSec=15
+
+[Install]
+WantedBy=multi-user.target
