@@ -126,6 +126,19 @@ def _window_block(d, x0, x1, y0, w, now):
     if fill_x > bx0:
         d.rectangle((bx0, by0, fill_x, by1), fill=0)
 
+    elapsed = usage.elapsed_frac(w.get("label"), w.get("resets_at"), now)
+    if elapsed is not None:
+        tx = bx0 + round((bx1 - bx0) * elapsed)
+        tx = max(bx0 + 1, min(bx1 - 1, tx))
+        # Vertical pacing tick: protrudes 2px above/below the bar; inverts inside filled black bar
+        d.line((tx, by0 - 2, tx, by0), fill=0)
+        d.line((tx, by1, tx, by1 + 2), fill=0)
+        inner_fill = 255 if tx < fill_x else 0
+        d.line((tx, by0 + 1, tx, by1 - 1), fill=inner_fill)
+        # If the tick lands right on the fill boundary, add a 1px white separator on the filled side
+        if tx == fill_x and tx - 1 > bx0:
+            d.line((tx - 1, by0 + 1, tx - 1, by1 - 1), fill=255)
+
     reset = usage.fmt_reset(w.get("resets_at"), now)
     if reset:
         d.text(((x0 + x1) // 2, by1 + 9), _fit(d, reset, f_reset, bx1 - bx0), font=f_reset, fill=0, anchor="mm")

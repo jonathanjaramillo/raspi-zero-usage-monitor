@@ -12,6 +12,7 @@ from pathlib import Path
 
 USAGE_PATH = Path.home() / ".local/state/usage_monitor/usage.json"
 STALE_AFTER = 5 * 60  # seconds; the Mac pushes every minute while awake
+WINDOW_SECS = {"5h": 5 * 3600, "wk": 7 * 86400}
 
 
 def load(path=USAGE_PATH):
@@ -51,6 +52,16 @@ def fmt_reset(iso, now):
         return f"{int(secs // 3600)}h{int(secs % 3600 // 60):02d}m"
     hour = t.strftime("%I%p").lstrip("0").lower()
     return f"{t.strftime('%a')} {hour}"
+
+
+def elapsed_frac(label, iso, now):
+    """Return 0.0..1.0 fraction elapsed in the window, or None if unknown."""
+    total = WINDOW_SECS.get(label)
+    t = parse_time(iso)
+    if not total or t is None:
+        return None
+    rem = (t - now).total_seconds()
+    return max(0.0, min(1.0, 1.0 - rem / total))
 
 
 def fmt_age(iso, now):
